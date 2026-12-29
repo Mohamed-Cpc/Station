@@ -3,22 +3,25 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="محطة البنزين">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>محطة البنزين</title>
 <style>
-:root{color-scheme:dark;--s:#c9ced6;--l:#3a3f47}*{box-sizing:border-box}
-body{margin:0;background:#000;color:#eef;font:16px -apple-system,sans-serif;padding:env(safe-area-inset-top) 12px 110px}
-h1{font-size:22px;background:linear-gradient(90deg,#fff,#7d848e,#fff);-webkit-background-clip:text;color:transparent}
-h2{font-size:17px;color:var(--s);border-bottom:1px solid var(--l);padding-bottom:6px}
-nav{position:fixed;bottom:0;right:0;left:0;display:flex;overflow-x:auto;background:#0c0d0f;border-top:1px solid var(--l);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:0 0 auto;background:none;border:0;color:#8b919a;padding:16px 13px;font-size:14px}nav .on{color:#fff;box-shadow:inset 0 3px var(--s)}
-input,select,.b{width:100%;margin:5px 0;padding:12px;border-radius:10px;border:1px solid var(--l);background:#121417;color:#fff;font-size:16px}
-.b{background:linear-gradient(#eef0f3,#9aa1ab);color:#000;font-weight:700;border:0}
-.r{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #22252a}
-.x{opacity:.45;text-decoration:line-through}small{color:#8b919a;display:block}
-.m{background:none;border:1px solid var(--l);color:var(--s);border-radius:8px;padding:6px 9px;margin:3px}img{max-width:100%;border-radius:10px}
+:root{color-scheme:dark;--line:#2c3038;--silver:#d9dde4;--muted:#8d94a0}
+*{box-sizing:border-box}body{margin:0 auto;max-width:600px;background:#08090b;color:#f4f5f7;font:16px -apple-system,sans-serif;padding:env(safe-area-inset-top) 16px calc(100px + env(safe-area-inset-bottom))}
+h1{font-size:22px;text-align:center;margin:16px 0;background:linear-gradient(180deg,#fff,#9aa1ad);-webkit-background-clip:text;color:transparent}
+h2{font-size:15px;color:var(--muted);margin:24px 4px 10px}h2 small{display:block}
+.hero{padding:22px;border-radius:22px;text-align:center;color:#111317;background:linear-gradient(135deg,#f4f6f9,#aab1bd 55%,#dfe3e9)}.hero b{display:block;font-size:40px;margin-top:4px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.g3{grid-template-columns:repeat(3,1fr)}
+.card,.t{background:#14161a;border:1px solid var(--line);border-radius:18px;padding:14px;color:inherit;font:inherit;text-align:center}.card small{display:block;color:var(--muted)}.card b{font-size:21px}
+.t{font-size:13px;min-height:88px}.t i{display:block;font-style:normal;font-size:28px;margin-bottom:6px}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;margin:8px 0;background:#14161a;border:1px solid var(--line);border-radius:16px}.r small{display:block;color:var(--muted);margin-top:5px;line-height:1.5}.x{opacity:.45;text-decoration:line-through}
+input,select,.b{width:100%;margin:6px 0;padding:14px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:#14161a;color:#f4f5f7;font-size:16px}
+.b{background:linear-gradient(135deg,#f4f6f9,#aab1bd);color:#111317;font-weight:700;border:0}.b:disabled{opacity:.5}label{display:block;color:var(--muted);margin-top:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0d0e11f2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:#6f7682;font-size:11px;padding:4px 0}nav i{display:block;font-style:normal;font-size:22px;filter:grayscale(1);opacity:.5}nav .on{color:#fff}nav .on i{opacity:1}
+.m{background:#22252c;border:1px solid var(--line);color:var(--silver);border-radius:10px;padding:8px 12px;margin:4px}img{max-width:100%;border-radius:14px}p{color:var(--muted);line-height:1.7}
 </style></head><body><h1>محطة البنزين</h1><main id="v">جارٍ التحميل…</main><nav id="n"></nav>
 <script>
 const $=id=>document.getElementById(id),F={g:'بنزين',d:'سولار'},M={cash:'نقدي',bank:'تحويل',credit:'آجل'};
 const T={fill:'تموين',pay:'تحصيل من عميل',supply:'توريد عامل',settle:'تصفية عهدة',inc:'إيراد آخر',exp:'مصروف',stock:'وارد وقود'};
-let S={cust:[],work:[],ops:[],seq:0},db,tab='ops',kind='fill',day,cur;
+let S={cust:[],work:[],ops:[],seq:0},db,tab='home',kind='fill',day,cur;
 const h=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=s=>Number(String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.'));
 const f=n=>(Math.round(n*100)/100).toLocaleString('en');
@@ -92,26 +95,30 @@ function opRows(list){return list.slice().reverse().map(o=>row(
  ${o.photo?`<button class="m" onclick="show(${o.id})">الفاتورة</button>`:''}${o.void?'':`<button class="m" onclick="cancel(${o.id})">إلغاء</button>`}`,o.void?'x':'')).join('')||'<p>لا توجد عمليات بعد.</p>'}
 
 const V={
-ops(){const R=calc(),k=kind,has=(...a)=>a.includes(k);
- return row('الخزنة النقدية',f(R.cash))+row('التحويلات',f(R.bank))+
- `<h2>عملية جديدة</h2><select id="kind" onchange="kind=this.value;render()">${opt(Object.entries(T))}</select>`+
+home(){const R=calc(),card=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`,I={fill:'⛽',pay:'💵',supply:'📥',settle:'🤝',inc:'➕',exp:'➖',stock:'🛢️'};
+ return `<div class="hero">الخزنة النقدية<b>${f(R.cash)}</b></div><div class="g">${card('التحويلات',f(R.bank))}${card('إجمالي الرصيد',f(R.cash+R.bank))}${card('بنزين (لتر)',f(R.g))}${card('سولار (لتر)',f(R.d))}</div><h2>عملية جديدة</h2><div class="g g3">`+Object.entries(T).map(([k,t])=>`<button class="t" onclick="kind='${k}';go('ops')"><i>${I[k]}</i>${t}</button>`).join('')+'</div><h2>عمليات اليوم</h2>'+opRows(S.ops.filter(o=>dk(o.t)===dk(Date.now())))},
+ops(){const k=kind,has=(...a)=>a.includes(k);
+ return `<button class="m" onclick="go('home')">رجوع</button><h2>${T[k]}</h2>`+
  (has('fill','pay')?sel('c',S.cust.map(c=>[c.code,c.code+' - '+c.name]),'العميل'):'')+
  (has('fill','pay','supply','settle')?sel('w',S.work.map(w=>[w.code,w.name+' - طلمبة '+w.pump]),has('fill','pay')?'العامل (أو الإدارة)':'اختر العامل'):'')+
  (has('fill','stock')?sel('fuel',Object.entries(F))+inp('liters','الكمية باللتر'):'')+
  (k==='fill'?inp('price','سعر اللتر'):k!=='stock'?inp('amount',k==='settle'?'المبلغ الذي سلّمه العامل فعلاً':'المبلغ'):'')+
  (has('fill','pay','inc','exp')?sel('method',Object.entries(M).filter(m=>k==='fill'||m[0]!=='credit')):'')+
- inp('note','ملاحظة','text')+`<label>صورة الفاتورة<input id="ph" type="file" accept="image/*" capture="environment"></label><button class="b" onclick="addOp(this)">حفظ العملية</button><h2>عمليات اليوم</h2>`+opRows(S.ops.filter(o=>dk(o.t)===dk(Date.now())))},
+ inp('note','ملاحظة','text')+`<label>صورة الفاتورة<input id="ph" type="file" accept="image/*" capture="environment"></label><button class="b" onclick="addOp(this)">حفظ العملية</button>`},
 cust(){const R=calc();if(cur){const l=S.ops.filter(o=>o.c===cur);return `<button class="m" onclick="cur='';render()">رجوع</button><h2>كشف حساب ${h(cn(cur))}</h2>`+row('الدين الحالي',f(R.debt[cur]||0))+opRows(l)}
  return inp('nm','اسم العميل','text')+inp('ph1','رقم الهاتف','tel')+`<button class="b" onclick="addPerson('cust')">إضافة عميل</button>`+S.cust.map(c=>`<div onclick="cur='${c.code}';render()">`+row(h(c.name),f(R.debt[c.code]||0),c.code+' '+h(c.phone))+'</div>').join('')},
 work(){const R=calc();return inp('nm','اسم العامل','text')+inp('pm','رقم الطلمبة','numeric')+`<button class="b" onclick="addPerson('work')">إضافة عامل</button>`+S.work.map(w=>row(h(w.name),f(R.cus[w.code]||0),w.code+' طلمبة '+h(w.pump)+' (العهدة)')).join('')},
-stock(){const R=calc();return row('مخزون البنزين',f(R.g)+' لتر')+row('مخزون السولار',f(R.d)+' لتر')+'<p>لإضافة وقود: الحسابات ← وارد وقود.</p><h2>الحركة</h2>'+opRows(S.ops.filter(o=>o.fuel))},
+stock(){const R=calc();return row('مخزون البنزين',f(R.g)+' لتر')+row('مخزون السولار',f(R.d)+' لتر')+'<p>لإضافة وقود: الرئيسية ← وارد وقود.</p><h2>الحركة</h2>'+opRows(S.ops.filter(o=>o.fuel))},
 bill(){return S.ops.filter(o=>o.photo).reverse().map(o=>`<h2>${T[o.type]} ${f(o.amount||o.liters)}<small>${when(o.t)}</small></h2><img src="${o.photo}">`).join('')||'<p>صوّر الفاتورة عند تسجيل العملية لتظهر هنا.</p>'},
 rep(){day=day||dk(Date.now());return `<label>اليوم<input type="date" value="${day.length>7?day:''}" onchange="day=this.value;render()"></label><label>أو الشهر<input type="month" value="${day.length<8?day:''}" onchange="day=this.value;render()"></label>
  <button class="b" onclick="out('jpg')">حفظ أو مشاركة صورة JPG</button><button class="b" onclick="out('pdf')">إنشاء PDF</button>`+report(day).map(([a,b])=>a==='#'?`<h2>${b}</h2>`:row(h(a),h(b))).join('')+'<h2>عمليات الفترة</h2>'+opRows(S.ops.filter(o=>dk(o.t).startsWith(day)))},
+more(){return `<div class="g g3">`+[['stock','🛢️','المخزون'],['bill','🧾','الفواتير'],['bak','💾','النسخ']].map(([k,i,t])=>`<button class="t" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')+'</div>'},
 bak(){return `<button class="b" onclick="backup()">حفظ نسخة احتياطية</button><label>استعادة من ملف<input type="file" accept=".json,application/json" onchange="restore(this.files[0])"></label><p>احفظ نسخة يومياً في تطبيق الملفات أو أرسلها لنفسك.</p>`}};
 
-function render(){calc();$('v').innerHTML=V[tab]();if($('kind'))$('kind').value=kind;
- $('n').innerHTML=[['ops','الحسابات'],['rep','الإقفال والتقارير'],['cust','العملاء'],['work','العمال'],['stock','المخزون'],['bill','الفواتير'],['bak','النسخ']].map(([k,t])=>`<button class="${k===tab?'on':''}" onclick="tab='${k}';cur='';render()">${t}</button>`).join('')}
+function go(t){tab=t;cur='';render();scrollTo(0,0)}
+function render(){calc();$('v').innerHTML=V[tab]();
+ const on={ops:'home',stock:'more',bill:'more',bak:'more'}[tab]||tab;
+ $('n').innerHTML=[['home','🏠','الرئيسية'],['rep','📊','التقارير'],['cust','👥','العملاء'],['work','👷','العمال'],['more','☰','المزيد']].map(([k,i,t])=>`<button class="${k===on?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 
 async function photo(file){if(!file)return;const i=await createImageBitmap(file),r=Math.min(1,1100/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
 async function addOp(btn){const g=id=>$(id)?.value||'',o={type:kind,c:g('c'),w:g('w'),fuel:g('fuel'),method:g('method'),note:g('note')};
@@ -123,7 +130,7 @@ async function addOp(btn){const g=id=>$(id)?.value||'',o={type:kind,c:g('c'),w:g
  if((kind==='supply'||kind==='settle')&&!o.w)return alert('اختر العامل');
  btn.disabled=true;o.id=++S.seq;o.t=Date.now();o.pump=S.work.find(w=>w.code===o.w)?.pump;
  try{o.photo=await photo($('ph').files[0])}catch(e){btn.disabled=false;return alert('تعذّر قراءة الصورة')}
- S.ops.push(o);if(!await save())S.ops.pop();render()}
+ S.ops.push(o);if(!await save()){S.ops.pop();return render()}go('home')}
 async function cancel(id){const why=prompt('سبب الإلغاء (العملية تبقى في السجل):');if(!why)return;S.ops.find(o=>o.id===id).void={t:Date.now(),why};await save();render()}
 function show(id){$('v').innerHTML=`<button class="b" onclick="render()">رجوع</button><img src="${S.ops.find(o=>o.id===id).photo}">`;scrollTo(0,0)}
 async function addPerson(k){const name=$('nm').value.trim();if(!name)return alert('اكتب الاسم');const code=(k==='cust'?'C':'W')+String(S[k].length+1).padStart(3,'0');
