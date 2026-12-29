@@ -1,4 +1,4 @@
-const C='station-v2';
+const C='station-v3';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(['./','index.html','manifest.json','icon.png'].map(u=>c.add(new Request(u,{cache:'reload'}))))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 // من النت أولاً، ولو مفيش نت من النسخة المحفوظة
