@@ -97,7 +97,7 @@ function opRows(list){return list.slice().reverse().map(o=>row(
  `${T[o.type]} ${o.c?'- '+h(cn(o.c)):''} ${o.w?'- '+h(wn(o.w)):''}`,
  o.type==='dip'?f(o.diff)+' لتر':o.liters&&!o.amount?f(o.liters)+' لتر':f(o.amount),
  `${when(o.t)} ${o.method?M[o.method]:''} ${o.fuel?F[o.fuel]+' '+f(o.liters)+' لتر':''} ${h(o.note)}${o.car?' عربية '+h(o.car):''}${o.to!==undefined?' من '+f(o.from)+' إلى '+f(o.to):''}${o.inv?' الفاتورة '+f(o.inv)+' لتر، العجز '+f(o.inv-o.liters):''}${o.cost?' القيمة '+f(o.cost):''}${o.type==='dip'?' المقاس '+f(o.measured):''}${o.type==='settle'&&!o.void?' الفرق '+f(o._d):''}${o.void?' أُلغيت '+when(o.void.t)+': '+h(o.void.why):''}
- ${o.photo?`<button class="m" onclick="show(${o.id})">الفاتورة</button>`:''}${o.void?'':`<button class="m" onclick="cancel(${o.id})">إلغاء</button>`}`,o.void?'x':'')).join('')||'<p>لا توجد عمليات بعد.</p>'}
+ ${o.driver?'السواق: '+h(o.driver):''} ${o.sig?`<button class="m" onclick="show(${o.id},'sig')">الإمضاء</button>`:''}\n ${o.photo?`<button class="m" onclick="show(${o.id})">الفاتورة</button>`:''}${o.void?'':`<button class="m" onclick="cancel(${o.id})">إلغاء</button>`}`,o.void?'x':'')).join('')||'<p>لا توجد عمليات بعد.</p>'}
 
 const V={
 home(){const R=calc(),card=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`,I={fill:'⛽',pay:'💵',supply:'📥',settle:'🤝',inc:'➕',exp:'➖',stock:'🛢️',meter:'🔢',dip:'📏',supp:'🚚'};
@@ -115,12 +115,14 @@ ops(){const k=kind,has=(...a)=>a.includes(k),R=calc();
  (has('fill','inc','exp','supp')?sel('method',Object.entries(M).filter(m=>m[0]!=='credit')):'')+
  inp('note','ملاحظة','text')+`<label>صورة الفاتورة<input id="ph" type="file" accept="image/*" capture="environment"></label><button class="b" onclick="addOp(this)">حفظ العملية</button>`},
 cust(){const R=calc();if(cur){const c=S.cust.find(c=>c.code===cur),cars=c.cars||[];
- return `<button class="m" onclick="cur='';render()">رجوع</button><h2>${h(c.name)}</h2>`+row('الدين الحالي',f(R.debt[cur]||0),c.limit?'الحد '+f(c.limit):'بدون حد')+
+ return `<button class="m" onclick="cur='';render()">رجوع</button><h2>${h(c.name)}</h2>`+receipt(c)+row('الدين الحالي',f(R.debt[cur]||0),c.limit?'الحد '+f(c.limit):'بدون حد')+
  `<button class="m" onclick="stmt('jpg')">كشف حساب صورة</button><button class="m" onclick="stmt('pdf')">كشف حساب PDF</button><button class="m" onclick="setLimit()">تعديل الحد</button>
  <h2>العربيات</h2>`+cars.map(n=>row('عربية '+h(n),f(S.ops.filter(o=>!o.void&&o.c===cur&&o.car===n).reduce((t,o)=>t+o.liters,0))+' لتر')).join('')+inp('car','رقم العربية','text')+`<button class="m" onclick="addCar()">إضافة عربية</button>
- <h2>تموين آجل</h2>`+sel('car2',cars.map(n=>[n,n]),'اختر العربية')+sel('w',S.work.map(w=>[w.code,w.name]),'العامل (أو الإدارة)')+sel('fuel',Object.entries(F))+inp('liters','اللترات')+inp('price','سعر اللتر')+`<button class="b" onclick="credit(this)">حفظ التموين</button>
+ <h2>تموين آجل</h2>`+sel('car2',cars.map(n=>[n,n]),'اختر العربية')+sel('w',S.work.map(w=>[w.code,w.name]),'العامل (أو الإدارة)')+sel('fuel',Object.entries(F))+inp('liters','اللترات')+inp('price','سعر اللتر')+inp('driver','اسم السواق','text')+`<label>إمضاء السواق</label><canvas id="sg" width="600" height="240" style="width:100%;background:#fff;border-radius:14px;touch-action:none"></canvas><button class="m" onclick="pad()">مسح الإمضاء</button><button class="b" onclick="credit(this)">حفظ التموين</button>
  <h2>تحصيل</h2>`+inp('amount','المبلغ')+sel('method',[['cash','نقدي'],['bank','تحويل']])+sel('pw',S.work.map(w=>[w.code,w.name]),'استلمته الإدارة')+`<button class="b" onclick="collect(this)">حفظ التحصيل</button><h2>الحركة</h2>`+opRows(S.ops.filter(o=>o.c===cur))}
- return inp('find','ابحث برقم العربية','text')+`<button class="m" onclick="findCar()">بحث</button>`+inp('nm','اسم العميل','text')+inp('ph1','رقم الهاتف','tel')+inp('lim','حد المديونية (اختياري)')+`<button class="b" onclick="addPerson('cust')">إضافة عميل</button>`+S.cust.map(c=>`<div onclick="cur='${c.code}';render()">`+row(h(c.name),f(R.debt[c.code]||0),c.code+' '+h(c.phone))+'</div>').join('')},
+ return `<button class="b" onclick="go('late')">⏰ مين متأخر؟</button>`+inp('find','ابحث برقم العربية','text')+`<button class="m" onclick="findCar()">بحث</button>`+inp('nm','اسم العميل','text')+inp('ph1','رقم الهاتف','tel')+inp('lim','حد المديونية (اختياري)')+`<button class="b" onclick="addPerson('cust')">إضافة عميل</button>`+S.cust.map(c=>`<div onclick="cur='${c.code}';render()">`+row(h(c.name),f(R.debt[c.code]||0),c.code+' '+h(c.phone))+'</div>').join('')},
+late(){const R=calc(),L=S.cust.filter(c=>R.debt[c.code]>0.009).map(c=>{const l=S.ops.filter(o=>!o.void&&o.c===c.code),p=l.filter(o=>o.type==='pay').pop(),ref=p||l.find(o=>o.method==='credit');return {c,d:R.debt[c.code],p,n:ref?Math.floor((Date.now()-ref.t)/864e5):0}}).sort((a,b)=>b.d-a.d);
+ return `<button class="m" onclick="go('cust')">رجوع</button><h2>مين عليه فلوس (الأكبر أولاً)</h2>`+(L.map(x=>`<div onclick="tab='cust';cur='${x.c.code}';render()">`+row(h(x.c.name),f(x.d),(x.p?'آخر دفعة من ':'ما دفعش، أول آجل من ')+x.n+' يوم')+'</div>').join('')||'<p>مفيش ديون 👌</p>')},
 work(){const R=calc();return inp('nm','اسم العامل','text')+inp('pm','رقم الطلمبة','numeric')+`<button class="b" onclick="addPerson('work')">إضافة عامل</button>`+S.work.map(w=>row(h(w.name),f(R.cus[w.code]||0),w.code+' طلمبة '+h(w.pump)+' (العهدة)')).join('')},
 stock(){const R=calc();return row('مخزون البنزين',f(R.g)+' لتر')+row('مخزون السولار',f(R.d)+' لتر')+'<p>لإضافة وقود: الرئيسية ← وارد وقود.</p><h2>الحركة</h2>'+opRows(S.ops.filter(o=>o.fuel))},
 bill(){return S.ops.filter(o=>o.photo).reverse().map(o=>`<h2>${T[o.type]} ${f(o.amount||o.liters)}<small>${when(o.t)}</small></h2><img src="${o.photo}">`).join('')||'<p>صوّر الفاتورة عند تسجيل العملية لتظهر هنا.</p>'},
@@ -130,8 +132,8 @@ more(){return `<div class="g g3">`+[['stock','🛢️','المخزون'],['bill'
 bak(){return `<button class="b" onclick="backup()">حفظ نسخة احتياطية</button><label>استعادة من ملف<input type="file" accept=".json,application/json" onchange="restore(this.files[0])"></label><button class="b" onclick="setPin()">ضبط أو تغيير الرمز السري</button><p>احفظ نسخة يومياً في تطبيق الملفات أو أرسلها لنفسك.</p>`}};
 
 function go(t){tab=t;cur='';render();scrollTo(0,0)}
-function render(){calc();$('v').innerHTML=V[tab]();
- const on={ops:'home',stock:'more',bill:'more',bak:'more'}[tab]||tab;
+function render(){calc();$('v').innerHTML=V[tab]();pad();
+ const on={ops:'home',late:'cust',stock:'more',bill:'more',bak:'more'}[tab]||tab;
  $('n').innerHTML=[['home','🏠','الرئيسية'],['rep','📊','التقارير'],['cust','👥','العملاء'],['work','👷','العمال'],['more','☰','المزيد']].map(([k,i,t])=>`<button class="${k===on?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 
 async function photo(file){if(!file)return;const i=await createImageBitmap(file),r=Math.min(1,1100/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*r;c.height=i.height*r;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
@@ -158,7 +160,7 @@ async function addOp(btn){const g=id=>$(id)?.value||'',o={type:kind,c:g('c'),w:g
 async function cancel(id){const z=S.ops.find(o=>o.id===id);
  if(z.type==='fill'&&z.w&&S.ops.some(x=>!x.void&&x.type==='meter'&&x.w===z.w&&x.fuel===z.fuel&&x.id>id))return alert('ألغِ قراءة العداد اللاحقة أولاً');
  const why=prompt('سبب الإلغاء (العملية تبقى في السجل):');if(!why)return;S.ops.find(o=>o.id===id).void={t:Date.now(),why};await save();render()}
-function show(id){$('v').innerHTML=`<button class="b" onclick="render()">رجوع</button><img src="${S.ops.find(o=>o.id===id).photo}">`;scrollTo(0,0)}
+function show(id,k='photo'){$('v').innerHTML=`<button class="b" onclick="render()">رجوع</button><img style="background:#fff" src="${S.ops.find(o=>o.id===id)[k]}">`;scrollTo(0,0)}
 async function addPerson(k){const name=$('nm').value.trim();if(!name)return alert('اكتب الاسم');const code=(k==='cust'?'C':'W')+String(S[k].length+1).padStart(3,'0');
  if(k==='work'&&!$('pm').value)return alert('اكتب رقم الطلمبة');
  S[k].push(k==='cust'?{code,name,phone:$('ph1').value,limit:num($('lim').value)||0,cars:[]}:{code,name,pump:String(num($('pm').value))});await save();render()}
@@ -170,7 +172,15 @@ async function push(o,btn){btn.disabled=true;o.id=++S.seq;o.t=Date.now();o.pump=
 function credit(btn){const c=S.cust.find(c=>c.code===cur),liters=num($('liters').value),price=num($('price').value),car=$('car2').value,amount=Math.round(liters*price*100)/100;
  if(!car||!(liters>0)||!(price>0))return alert('اختر العربية واكتب اللترات والسعر');
  if(c.limit&&(calc().debt[cur]||0)+amount>c.limit&&!confirm('العميل سيتخطى حد المديونية. متابعة؟'))return;
- push({type:'fill',method:'credit',c:cur,car,w:$('w').value,fuel:$('fuel').value,liters,price,amount},btn)}
+ const driver=$('driver').value.trim();if(!signed&&!confirm('مفيش إمضاء. تحفظ من غيره؟'))return;
+ const o={type:'fill',method:'credit',c:cur,car,w:$('w').value,fuel:$('fuel').value,liters,price,amount,driver,sig:signed?$('sg').toDataURL('image/png'):undefined};push(o,btn).then(()=>{if(S.ops.includes(o)){last=o;render();scrollTo(0,0)}})}
+let signed=false,last;
+function pad(){const c=$('sg');if(!c)return;const x=c.getContext('2d');signed=false;x.clearRect(0,0,c.width,c.height);x.lineWidth=4;x.lineCap='round';x.strokeStyle='#000';
+ const at=e=>{const b=c.getBoundingClientRect();return [(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};c.onpointermove=e=>{if(e.buttons){x.lineTo(...at(e));x.stroke();signed=true}}}
+function receipt(c){const o=last;if(!o||o.c!==c.code||o.void)return '';let n=String(c.phone||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);else if(n.startsWith('01'))n='2'+n;
+ const t=`محطة البنزين - إيصال تموين آجل\n${when(o.t)}\nالعميل: ${c.name}\nالعربية: ${o.car}${o.driver?'\nالسواق: '+o.driver:''}\n${F[o.fuel]}: ${f(o.liters)} لتر × ${f(o.price)} = ${f(o.amount)}\nإجمالي المطلوب: ${f(calc().debt[c.code]||0)}`;
+ return `<a class="b" style="display:block;text-align:center;text-decoration:none" href="https://wa.me/${n}?text=${encodeURIComponent(t)}" target="_blank">✅ اتحفظ - ابعت الإيصال واتساب</a>`}
 function collect(btn){const amount=num($('amount').value);if(!(amount>0))return alert('اكتب المبلغ');push({type:'pay',c:cur,w:$('pw').value,method:$('method').value,amount},btn)}
 async function addCar(){const c=S.cust.find(c=>c.code===cur),n=$('car').value.trim();c.cars=c.cars||[];if(!n||c.cars.includes(n))return alert('اكتب رقم عربية جديد');c.cars.push(n);await save();render()}
 async function setLimit(){const v=prompt('حد المديونية (0 = بدون حد)');if(v===null)return;const n=num(v);if(!(n>=0))return alert('رقم غير صحيح');S.cust.find(c=>c.code===cur).limit=n;await save();render()}
